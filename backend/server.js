@@ -37,6 +37,8 @@ app.set("trust proxy", 1);
 // Security HTTP headers (CSP configured for Razorpay checkout & 3DS/UPI flows, Cloudinary, Google Fonts, and Three.js/inline styles)
 app.use(helmet({
     crossOriginEmbedderPolicy: false,
+    crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+    crossOriginResourcePolicy: { policy: "cross-origin" },
     contentSecurityPolicy: {
         directives: {
             defaultSrc: ["'self'"],
