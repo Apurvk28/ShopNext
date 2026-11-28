@@ -150,7 +150,7 @@ const Home = () => {
                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#4b5563]">
                   Curated everyday essentials
                 </p>
-                <p className="text-sm text-[#4b5563] mb-16">
+                <p className="text-sm text-[#4b5563] mb-20 md:mb-16">
                   Choose a letter &amp; scroll to explore
                 </p>
               </div>

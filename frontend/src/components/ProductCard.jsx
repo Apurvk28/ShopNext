@@ -131,7 +131,8 @@ const ProductCard = ({ product }) => {
 
                 <div className="flex items-center justify-between text-xs font-semibold tracking-wider text-[#6b7280] [transform:translateZ(40px)] pt-2">
                     <span className="group-hover/p-card:text-[#ea580c] group-hover/p-card:translate-x-1 transition-all">
-                        Hover for details
+                        <span className="hidden md:inline">Hover for details</span>
+                        <span className="md:hidden">Press &amp; hold for details</span>
                     </span>
                     <ArrowRight className="size-4 group-hover/p-card:text-[#ea580c]" />
                 </div>
