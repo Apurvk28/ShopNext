@@ -149,8 +149,8 @@ export default function GlyphPortal({
         return false;
       }
     });
-    glyph.style.fontFamily = [...available, DEFAULT_FONT].join(",");
-    stalled = available.length < families.length;
+    glyph.style.fontFamily = available.length ? [...available, DEFAULT_FONT].join(",") : DEFAULT_FONT;
+    stalled = false;
 
     const readInk = () => {
       if (!context) return false;
@@ -347,7 +347,6 @@ export default function GlyphPortal({
       if (disposed) return;
       if (time !== undefined && !browserFrameSeen) {
         browserFrameSeen = true;
-        stalled ||= performance.now() - mountedAt > 2500;
         dirty = true;
       }
       if (dirty) {
@@ -440,12 +439,23 @@ export default function GlyphPortal({
     window.visualViewport?.addEventListener("resize", resize);
     motion.addEventListener("change", resize);
 
+    const onFontsLoaded = () => {
+      if (disposed) return;
+      glyph.style.fontFamily = fontFamily;
+      fontDirty = true;
+      dirty = true;
+      schedule();
+    };
+    document.fonts?.addEventListener?.("loadingdone", onFontsLoaded);
+    document.fonts?.ready?.then(onFontsLoaded).catch(() => {});
+
     frame();
     schedule();
 
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
+      document.fonts?.removeEventListener?.("loadingdone", onFontsLoaded);
       observer.disconnect();
       visibility.disconnect();
       (root ?? window).removeEventListener("scroll", scroll);

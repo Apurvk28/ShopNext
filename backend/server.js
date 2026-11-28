@@ -34,19 +34,20 @@ const PORT = process.env.PORT || 5000;
 // Trust first proxy (required on Render for accurate IP rate limiting)
 app.set("trust proxy", 1);
 
-// Security HTTP headers (CSP configured for Razorpay, Cloudinary, Google Fonts, and Three.js/inline styles)
+// Security HTTP headers (CSP configured for Razorpay checkout & 3DS/UPI flows, Cloudinary, Google Fonts, and Three.js/inline styles)
 app.use(helmet({
     crossOriginEmbedderPolicy: false,
     contentSecurityPolicy: {
         directives: {
             defaultSrc: ["'self'"],
-            scriptSrc: ["'self'", "'unsafe-inline'", "https://checkout.razorpay.com"],
+            scriptSrc: ["'self'", "'unsafe-inline'", "https://checkout.razorpay.com", "https://*.razorpay.com"],
             styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
             fontSrc: ["'self'", "data:", "https://fonts.gstatic.com"],
             imgSrc: ["'self'", "data:", "blob:", "https://res.cloudinary.com", "https://cdn.21st.dev", "https://*.razorpay.com"],
             mediaSrc: ["'self'", "blob:", "https://images.shadcnspace.com", "https://res.cloudinary.com"],
-            connectSrc: ["'self'", "https://api.razorpay.com", "https://lumberjack.razorpay.com", "https://checkout.razorpay.com", "https://fonts.googleapis.com", "https://fonts.gstatic.com"],
-            frameSrc: ["'self'", "https://api.razorpay.com", "https://checkout.razorpay.com"],
+            connectSrc: ["'self'", "https://api.razorpay.com", "https://lumberjack.razorpay.com", "https://checkout.razorpay.com", "https://*.razorpay.com", "https://fonts.googleapis.com", "https://fonts.gstatic.com"],
+            frameSrc: ["'self'", "https://api.razorpay.com", "https://checkout.razorpay.com", "https://*.razorpay.com"],
+            formAction: ["'self'", "https://api.razorpay.com", "https://checkout.razorpay.com", "https://*.razorpay.com"],
             workerSrc: ["'self'", "blob:"],
         },
     },

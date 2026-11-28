@@ -1768,22 +1768,55 @@ export function LeInviteOpening({
     let cancelled = false;
     let dispose;
     let revealFrame = 0;
+    let fallbackTimer = 0;
     section.dataset.liReady = "false";
-    void (async () => {
-      const family = getComputedStyle(section).fontFamily;
-      const [surfaceUrl] = await Promise.all([preparePaperSurface(), document.fonts.load(`400 24px ${family}`)]);
-      await document.fonts.ready;
+
+    const withTimeout = (promise, ms) =>
+      Promise.race([
+        promise.catch(() => null),
+        new Promise((resolve) => setTimeout(() => resolve(null), ms)),
+      ]);
+
+    const revealSection = () => {
       if (cancelled) return;
-      section.style.setProperty("--li-paper-surface", `url("${surfaceUrl}")`);
-      dispose = mountEnvelope(section);
+      if (!dispose) {
+        try {
+          dispose = mountEnvelope(section);
+        } catch (err) {
+          console.error("Le Invite envelope fallback", err);
+        }
+      }
       revealFrame = requestAnimationFrame(() => {
         if (!cancelled) section.dataset.liReady = "true";
       });
+    };
+
+    fallbackTimer = window.setTimeout(revealSection, 1800);
+
+    void (async () => {
+      const family = getComputedStyle(section).fontFamily;
+      const [surfaceUrl] = await Promise.all([
+        withTimeout(preparePaperSurface(), 1500),
+        withTimeout(document.fonts?.load?.(`400 24px ${family}`) ?? Promise.resolve(), 1500),
+      ]);
+      await withTimeout(document.fonts?.ready ?? Promise.resolve(), 1500);
+      if (cancelled) return;
+      clearTimeout(fallbackTimer);
+      if (surfaceUrl) {
+        section.style.setProperty("--li-paper-surface", `url("${surfaceUrl}")`);
+      }
+      revealSection();
     })().catch((error) => {
-      if (!cancelled) console.error("Le Invite could not initialise", error);
+      if (!cancelled) {
+        console.error("Le Invite could not initialise", error);
+        clearTimeout(fallbackTimer);
+        revealSection();
+      }
     });
+
     return () => {
       cancelled = true;
+      clearTimeout(fallbackTimer);
       cancelAnimationFrame(revealFrame);
       dispose?.();
     };
