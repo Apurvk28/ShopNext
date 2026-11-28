@@ -36,7 +36,7 @@ const sendEmail = async (param1, param2, param3) => {
         // 1. Brevo HTTPS API (300 free emails/day, works on Render & sends to ANY email using a verified Gmail sender)
         const brevoApiKey = process.env.BREVO_API_KEY;
         if (brevoApiKey) {
-            const senderEmail = process.env.EMAIL_FROM || process.env.EMAIL_USER || process.env.GMAIL_USER;
+            const senderEmail = process.env.EMAIL_FROM || process.env.EMAIL_USER || process.env.GMAIL_USER || process.env.EMAIl_USER;
             if (!senderEmail) {
                 console.warn("[ShopNext Email] EMAIL_FROM or EMAIL_USER is required with BREVO_API_KEY.");
                 return;
