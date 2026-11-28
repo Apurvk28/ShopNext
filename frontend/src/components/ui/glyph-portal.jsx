@@ -500,7 +500,7 @@ export default function GlyphPortal({
         ${q}[data-gp-choosing=true] [data-gp-touch-picker]{visibility:visible;}
         ${q} [data-gp-select]{min-height:44px;min-width:90px;border:1px solid #e5e7eb;border-radius:8px;background:#ffffff;color:var(--gp-ink);padding:0 10px;font:inherit;}
         ${q} [data-gp-select]:focus-visible{outline:2px solid var(--gp-field);outline-offset:4px;}
-        @media(any-pointer:coarse){${q} [data-gp-touch-picker]{display:flex;}}
+        @media(max-width:640px){${q} [data-gp-caption]{flex-direction:column;align-items:center;text-align:center;inset:auto 6% 5%;gap:10px;}}
         ${q} [data-gp-fallback]{position:absolute;inset:0;display:none;place-items:center;font-size:min(calc(100cqw / var(--gp-characters)),38cqh);line-height:1;color:var(--gp-field);}
         ${q}[data-gp-ready] [data-gp-fallback]{visibility:hidden;}
         ${q} [data-gp-caption]{position:absolute;inset:auto 8% 9%;display:flex;align-items:center;justify-content:space-between;gap:1rem;font:12px/1.4 'Outfit',Arial,sans-serif;opacity:var(--gp-caption,1);pointer-events:var(--gp-caption-hit,auto);}
