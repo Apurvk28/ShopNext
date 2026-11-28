@@ -1,6 +1,8 @@
 # ShopNext 🛍️ — Enterprise Full-Stack E-Commerce Platform
 
-ShopNext is a modern, production-grade e-commerce application built on the **MERN** stack (MongoDB, Express.js, React 19, Node.js) paired with **Vite**, **Redux Toolkit**, **Cloudinary** asset management, **Razorpay** secure payment gateway, and **Nodemailer** transactional email dispatch.
+ShopNext is a modern, production-grade e-commerce application built on the **MERN** stack (MongoDB, Express.js 5, React 19, Node.js) paired with **Vite 8**, **Redux Toolkit**, **Tailwind CSS 4**, **GSAP / Motion / Three.js**, **Cloudinary** asset management, **Razorpay** secure payment gateway, and **Brevo / Nodemailer** transactional email dispatch — deployed as a **single monolithic Web Service on Render**.
+
+🌐 **Live Production URL:** [https://shopnext-sh.onrender.com](https://shopnext-sh.onrender.com)
 
 ---
 
@@ -16,6 +18,7 @@ ShopNext is a modern, production-grade e-commerce application built on the **MER
 6. [Complete REST API Specification](#-complete-rest-api-specification)
 7. [Environment Variables Reference](#-environment-variables-reference)
 8. [Getting Started & Local Setup](#-getting-started--local-setup)
+9. [Monolithic Deployment on Render](#-monolithic-deployment-on-render)
 
 ---
 
@@ -138,7 +141,7 @@ flowchart TD
     
     HASH --> GEN_OTP["Generate 6-digit random OTP"]
     GEN_OTP --> SAVE_USER["Save user with verified: false & otpExpiry (10m)"]
-    SAVE_USER --> SEND_MAIL["Send HTML verification email via Nodemailer"]
+    SAVE_USER --> SEND_MAIL["Send HTML verification email via Brevo HTTPS API / Nodemailer"]
     SEND_MAIL --> ENTER_OTP["User Enters OTP in Verification Screen"]
     
     ENTER_OTP --> SUBMIT_OTP["POST /api/auth/verify-otp"]
@@ -394,11 +397,13 @@ CLOUDINARY_API_KEY=your_cloudinary_api_key
 CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 
 # ==============================================================================
-# TRANSACTIONAL EMAIL (GMAIL SMTP / NODEMAILER)
+# TRANSACTIONAL EMAIL (BREVO HTTPS API + GMAIL SMTP FALLBACK)
 # ==============================================================================
-# Standard Gmail address & 16-character Google App Password (not your account password)
-GMAIL_USER=your_email@gmail.com
-GMAIL_PASS=your_16_digit_google_app_password
+# Brevo API key for reliable HTTPS (port 443) delivery on Render + verified sender email
+BREVO_API_KEY=xkeysib-your-brevo-api-key
+EMAIL_USER=your_verified_sender@gmail.com
+# Optional local Gmail SMTP fallback (16-character Google App Password)
+EMAIL_PASS=your_16_digit_google_app_password
 
 # ==============================================================================
 # RAZORPAY PAYMENT GATEWAY
@@ -425,11 +430,10 @@ cd ShopNext
 ```
 
 ### Step 2: Install All Dependencies
-Install dependencies across both backend and frontend simultaneously from the root directory:
+Install dependencies across root, backend, and frontend:
 ```bash
-npm run install
+npm install && cd backend && npm install && cd ../frontend && npm install && cd ..
 ```
-*(Alternatively: `cd backend && npm install && cd ../frontend && npm install`)*
 
 ### Step 3: Configure Environment Variables
 Copy and populate the environment configuration:
@@ -450,13 +454,31 @@ npm run dev
 | **Backend REST API** | `http://localhost:3009` |
 | **API Health Check** | `http://localhost:3009/api/health` |
 
-### Step 5: Production Build
-To create a production-optimized frontend bundle:
+### Step 5: Production Build & Local Monolithic Run
+To create a production-optimized frontend bundle and serve the full app through Express:
 ```bash
-cd frontend
 npm run build
+npm start
 ```
-The compiled output will be generated cleanly in `frontend/dist/`.
+The compiled frontend output is generated in `frontend/dist/` and served directly by Express 5 in `backend/server.js`.
+
+---
+
+## ☁️ Monolithic Deployment on Render
+
+ShopNext is configured to run as a **single monolithic Node.js Web Service** on Render (`https://shopnext-sh.onrender.com`), where Express serves both `/api/*` endpoints and the compiled React SPA (`frontend/dist`).
+
+| Setting | Value |
+|---|---|
+| **Service Type** | Web Service (Node) |
+| **Root Directory** | *(blank)* |
+| **Build Command** | `npm ci --prefix backend --omit=dev && npm ci --prefix frontend --include=dev && npm run build --prefix frontend` |
+| **Start Command** | `npm start` |
+
+### Key Production Notes
+- **Email Delivery (Brevo):** Render Free Tier blocks/times out outbound SMTP (`465`/`587`). Setting `BREVO_API_KEY` + `EMAIL_USER` routes OTP and order confirmation emails over HTTPS (`443`) via Brevo.
+- **MongoDB Atlas:** Ensure `0.0.0.0/0` is active in Atlas Network Access so Render's dynamic outbound IPs can connect.
+- **Security Headers:** Helmet is configured with explicit Razorpay CSP directives, `Cross-Origin-Opener-Policy: same-origin-allow-popups`, `Referrer-Policy: strict-origin-when-cross-origin`, and `trust proxy` enabled for accurate rate limiting.
 
 ---
 
