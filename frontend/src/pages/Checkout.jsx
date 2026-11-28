@@ -116,7 +116,15 @@ const Checkout = () => {
 
             if (saveOrderRes.ok) {
               dispatch(clearCart());
-              navigate('/ordersuccess');
+              navigate('/ordersuccess', {
+                state: {
+                  orderId: savedOrderData?._id,
+                  amount: typeof savedOrderData?.totalAmount === 'number' ? savedOrderData.totalAmount : totalPrice,
+                  date: savedOrderData?.createdAt || new Date().toISOString(),
+                  cardHolder: address.fullName || user?.name || 'ShopNext Customer',
+                  barcodeValue: savedOrderData?.paymentId || savedOrderData?._id,
+                },
+              });
             } else {
               showToast(savedOrderData.message || 'Order confirmation failed. Please contact support.', 'error');
             }
