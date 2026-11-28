@@ -3,8 +3,9 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { AuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { addToCart } from '../redux/cartSlice';
+import { addToCart, removeFromCart } from '../redux/cartSlice';
 import '../styles/product.css';
+import '../styles/productcard.css';
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -31,6 +32,13 @@ const ProductDetail = () => {
     fetchProduct();
   }, [id]);
 
+  const cartItem = product
+    ? cartItems.find((item) => (item._id || item.productId) === product._id)
+    : null;
+  const qty = cartItem ? Number(cartItem.qty) || 1 : 0;
+  const isOutOfStock = product && typeof product.stock === 'number' && product.stock <= 0;
+  const isAtMaxStock = product && typeof product.stock === 'number' && qty >= product.stock;
+
   const handleAddToCart = () => {
     if (!user) {
       showToast('Please login or signup to add items to your cart.', 'warning');
@@ -39,17 +47,8 @@ const ProductDetail = () => {
     }
 
     if (product) {
-      if (typeof product.stock === 'number' && product.stock <= 0) {
+      if (isOutOfStock) {
         showToast('This product is currently out of stock!', 'error');
-        return;
-      }
-
-      const existingItem = cartItems.find(
-        (item) => (item._id || item.productId) === product._id
-      );
-
-      if (existingItem && typeof product.stock === 'number' && existingItem.qty >= product.stock) {
-        showToast(`Cannot add more. Only ${product.stock} items available in stock!`, 'warning');
         return;
       }
 
@@ -60,10 +59,54 @@ const ProductDetail = () => {
         price: product.price,
         imageUrl: product.imageUrl,
         stock: product.stock,
-        qty: existingItem ? existingItem.qty + 1 : 1
+        qty: 1
       }));
       showToast('Successfully added to your cart!', 'success');
     }
+  };
+
+  const handleIncrement = () => {
+    if (!user) {
+      showToast('Please login or signup to add items to your cart.', 'warning');
+      navigate('/login');
+      return;
+    }
+
+    if (isAtMaxStock) {
+      showToast(`Cannot add more. Only ${product.stock} items available in stock!`, 'warning');
+      return;
+    }
+
+    dispatch(addToCart({
+      _id: product._id,
+      productId: product._id,
+      name: product.name,
+      price: product.price,
+      imageUrl: product.imageUrl,
+      stock: product.stock,
+      qty: qty + 1
+    }));
+  };
+
+  const handleDecrement = () => {
+    if (qty <= 1) {
+      dispatch(removeFromCart(product._id));
+      showToast('Removed from cart.', 'info');
+    } else {
+      dispatch(addToCart({
+        _id: product._id,
+        productId: product._id,
+        name: product.name,
+        price: product.price,
+        imageUrl: product.imageUrl,
+        stock: product.stock,
+        qty: qty - 1
+      }));
+    }
+  };
+
+  const handleGoToCart = () => {
+    navigate('/cart');
   };
 
   if (loading) return <div style={{ textAlign: 'center', margin: '100px', color: '#ea580c' }}>Loading Product...</div>;
@@ -97,16 +140,53 @@ const ProductDetail = () => {
           </div>
 
           {/* Cart & Stock Actions */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-            <button 
-              onClick={handleAddToCart} 
-              className="btn" 
-              style={{ flexGrow: '1', padding: '18px', fontSize: '1.2rem' }}
-              disabled={typeof product.stock === 'number' && product.stock <= 0}
-            >
-              {typeof product.stock === 'number' && product.stock <= 0 ? 'Out of Stock' : 'Add to Shopping Cart'}
-            </button>
-          </div>
+          {qty > 0 ? (
+            <div className="card-cart-actions" style={{ maxWidth: '420px' }}>
+              <div className="card-qty-selector" style={{ padding: '6px' }}>
+                <button
+                  type="button"
+                  onClick={handleDecrement}
+                  className="card-qty-btn"
+                  style={{ width: '38px', height: '38px' }}
+                  aria-label="Decrease quantity"
+                >
+                  −
+                </button>
+                <span className="card-qty-value" style={{ fontSize: '1.1rem' }}>{qty}</span>
+                <button
+                  type="button"
+                  onClick={handleIncrement}
+                  className="card-qty-btn"
+                  style={{ width: '38px', height: '38px' }}
+                  disabled={isAtMaxStock}
+                  title={isAtMaxStock ? 'Maximum available stock reached' : 'Increase quantity'}
+                  aria-label="Increase quantity"
+                >
+                  +
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={handleGoToCart}
+                className="btn btn-go-to-cart"
+                style={{ padding: '14px 18px', fontSize: '1rem' }}
+              >
+                Go to Cart
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                className="btn"
+                style={{ flexGrow: '1', padding: '18px', fontSize: '1.2rem' }}
+                disabled={isOutOfStock}
+              >
+                {isOutOfStock ? 'Out of Stock' : 'Add to Shopping Cart'}
+              </button>
+            </div>
+          )}
           
           <p style={{ marginTop: '20px', color: (typeof product.stock === 'number' && product.stock > 0) ? '#059669' : '#ef4444', fontWeight: '600' }}>
             {typeof product.stock === 'number' && product.stock > 0 ? `● In Stock (${product.stock} units available)` : `● Temporarily Out of Stock`}
