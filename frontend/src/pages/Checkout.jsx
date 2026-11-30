@@ -1,6 +1,6 @@
 import { useState, useContext, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { clearCart } from '../redux/cartSlice';
@@ -32,6 +32,7 @@ const Checkout = () => {
     fullName: '', street: '', city: '', postalCode: '', country: ''
   });
   const [loading, setLoading] = useState(false);
+  const [showReviewModal, setShowReviewModal] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -175,6 +176,11 @@ const Checkout = () => {
       navigate('/shop');
       return;
     }
+    setShowReviewModal(true);
+  };
+
+  const handleConfirmPay = () => {
+    setShowReviewModal(false);
     handlePayment();
   };
 
@@ -227,11 +233,99 @@ const Checkout = () => {
             )}
             <h4>Total Payable: ₹{totalPrice.toFixed(2)}</h4>
             <button type="submit" className="btn" disabled={loading}>
-              {loading ? 'Processing Payment...' : 'Pay Now'}
+              {loading ? 'Processing Payment...' : 'Proceed'}
             </button>
+            <div className="mt-4 text-right">
+              <p className="text-xs text-[#6b7280] leading-relaxed">
+                By placing your order, you agree to ShopNext&apos;s{' '}
+                <Link to="/return" className="text-[#ea580c] underline hover:text-[#c2410c]">
+                  Return Policy
+                </Link>{' '}
+                and{' '}
+                <Link to="/disclaimer" className="text-[#ea580c] underline hover:text-[#c2410c]">
+                  Disclaimer
+                </Link>.
+              </p>
+            </div>
           </div>
         </form>
       </div>
+
+      {/* Order Review Popup Modal */}
+      {showReviewModal && (
+        <div className="fixed inset-0 z-[1100] flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+          <div className="w-full max-w-lg rounded-2xl border border-[#e5e7eb] bg-white p-6 shadow-2xl text-[#111827]">
+            <h3 className="text-xl font-bold text-[#111827] mb-4">Review Your Order</h3>
+
+            {/* Cart Products List */}
+            <div className="max-h-60 overflow-y-auto divide-y divide-[#e5e7eb] border-y border-[#e5e7eb] py-1">
+              {cartItems.map((item) => {
+                const itemId = item._id || item.productId;
+                const itemQty = Number(item.qty) || 1;
+                const lineTotal = (Number(item.price) || 0) * itemQty;
+                return (
+                  <div key={itemId} className="flex items-center justify-between gap-3 py-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img
+                        src={item.imageUrl}
+                        alt={item.name}
+                        className="size-12 rounded-lg object-contain bg-[#f9fafb] border border-[#e5e7eb] p-1 shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-[#111827] truncate">{item.name}</p>
+                        <p className="text-xs text-[#6b7280]">
+                          Qty: {itemQty}
+                          {item.size ? ` · Size: ${item.size}` : ''}
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-sm font-semibold text-[#111827] shrink-0">
+                      ₹{lineTotal.toFixed(2)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Bill Breakdown */}
+            <div className="mt-4 space-y-2 text-sm">
+              <div className="flex items-center justify-between text-[#4b5563]">
+                <span>Subtotal</span>
+                <span className="font-medium text-[#111827]">₹{subtotal.toFixed(2)}</span>
+              </div>
+              {promoResult.valid && (
+                <div className="flex items-center justify-between text-[#059669]">
+                  <span>Discount ({promoCode})</span>
+                  <span className="font-semibold">- ₹{promoResult.discountAmount.toFixed(2)}</span>
+                </div>
+              )}
+              <div className="flex items-center justify-between border-t border-[#e5e7eb] pt-2.5 text-base font-bold text-[#111827]">
+                <span>Final Amount to Pay</span>
+                <span className="text-lg text-[#ea580c]">₹{totalPrice.toFixed(2)}</span>
+              </div>
+            </div>
+
+            {/* Actions: Go Back (left) & Pay Now (right) */}
+            <div className="mt-6 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setShowReviewModal(false)}
+                className="flex-1 rounded-lg border border-[#d1d5db] bg-white px-4 py-3 text-sm font-semibold text-[#111827] hover:bg-[#f9fafb] transition-colors cursor-pointer"
+              >
+                Go Back
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmPay}
+                disabled={loading}
+                className="btn flex-1 py-3 text-sm"
+              >
+                {loading ? 'Processing...' : 'Pay Now'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

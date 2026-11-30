@@ -35,6 +35,9 @@ const AdminOrders = () => {
     });
     if (res.ok) {
       setOrders(orders.map(order => order._id === id ? { ...order, status } : order));
+    } else {
+      const data = await res.json().catch(() => ({}));
+      alert(data.message || 'Could not update order status');
     }
   };
 
@@ -62,10 +65,21 @@ const AdminOrders = () => {
                 <td style={tdStyle}>₹{Number(order.totalAmount || 0).toFixed(2)}</td>
                 <td style={tdStyle}>{new Date(order.createdAt).toLocaleDateString()}</td>
                 <td style={tdStyle}>
-                  <select 
-                    value={order.status} 
+                  <select
+                    value={order.status}
+                    disabled={order.status === 'Delivered'}
+                    title={order.status === 'Delivered' ? 'Delivered orders cannot be changed' : 'Update order status'}
                     onChange={(e) => updateStatus(order._id, e.target.value)}
-                    style={{ background: '#ffffff', color: '#111827', padding: '6px', border: '1px solid #d1d5db', borderRadius: '4px', outline: 'none' }}
+                    style={{
+                      background: order.status === 'Delivered' ? '#ecfdf5' : '#ffffff',
+                      color: order.status === 'Delivered' ? '#059669' : '#111827',
+                      fontWeight: order.status === 'Delivered' ? '600' : '400',
+                      padding: '6px',
+                      border: order.status === 'Delivered' ? '1px solid #a7f3d0' : '1px solid #d1d5db',
+                      borderRadius: '4px',
+                      outline: 'none',
+                      cursor: order.status === 'Delivered' ? 'not-allowed' : 'pointer'
+                    }}
                   >
                     <option value="Pending">Pending</option>
                     <option value="Shipped">Shipped</option>

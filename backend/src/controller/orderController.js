@@ -204,6 +204,12 @@ const updateOrderStatus = async (req, res) => {
       return res.status(404).json({ message: "Order not found" });
     }
 
+    if (order.status === "Delivered" && status !== "Delivered") {
+      return res.status(400).json({
+        message: "Delivered orders are locked and cannot be reverted."
+      });
+    }
+
     order.status = status;
     const updatedOrder = await order.save();
     return res.status(200).json(updatedOrder);

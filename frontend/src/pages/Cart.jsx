@@ -146,9 +146,18 @@ const Cart = () => {
 
                 return (
                   <div key={id} className="cart-item">
-                    <img src={item.imageUrl} alt={item.name} className="cart-item-image" />
+                    <Link to={`/product/${id}`} className="shrink-0">
+                      <img src={item.imageUrl} alt={item.name} className="cart-item-image" />
+                    </Link>
                     <div className="cart-item-details">
-                      <h4>{item.name}</h4>
+                      <Link to={`/product/${id}`} className="hover:text-[#ea580c] transition-colors">
+                        <h4>{item.name}</h4>
+                      </Link>
+                      {item.size && (
+                        <p className="text-xs font-medium text-[#6b7280] mb-1">
+                          Size: <span className="font-semibold text-[#111827]">{item.size}</span>
+                        </p>
+                      )}
                       <p>₹{item.price}</p>
                       <div className="qty-controls" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <button onClick={() => handleUpdateQty(item, item.qty - 1)}>-</button>
